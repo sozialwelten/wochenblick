@@ -5,8 +5,12 @@ from datetime import date, datetime, time, timedelta
 
 import caldav
 from dotenv import load_dotenv
+from rich.console import Console
+from rich.markup import escape
+from rich.table import Table
 
 KALENDER = ["Geburtstage", "Freizeittermine", "Business"]
+FARBEN = {"Geburtstage": "magenta", "Freizeittermine": "green", "Business": "cyan"}
 TAGE = 7
 WOCHENTAGE = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"]
 
@@ -26,7 +30,8 @@ url = os.environ["NC_URL"]
 benutzer = os.environ["NC_BENUTZER"]
 passwort = os.environ["NC_APP_PASSWORT"]
 
-start = datetime.combine(date.today(), time.min).astimezone()
+heute = date.today()
+start = datetime.combine(heute, time.min).astimezone()
 ende = start + timedelta(days=TAGE)
 
 termine = []
@@ -43,7 +48,34 @@ with caldav.DAVClient(url=url, username=benutzer, password=passwort) as client:
             ganztags = not isinstance(beginn, datetime)
             termine.append((ortszeit(beginn), ganztags, titel, name))
 
-for zeitpunkt, ganztags, titel, name in sorted(termine):
-    tag = WOCHENTAGE[zeitpunkt.weekday()]
-    uhrzeit = "ganztags" if ganztags else zeitpunkt.strftime("%H:%M")
-    print(f"{tag} {zeitpunkt:%d.%m.}  {uhrzeit:>8}  {titel}  [{name}]")
+termine.sort()
+
+tabelle = Table(title=f"Wochenblick ab {heute:%d.%m.%Y}")
+tabelle.add_column("Tag")
+tabelle.add_column("Zeit", justify="right")
+tabelle.add_column("Termin")
+tabelle.add_column("Kalender")
+
+for versatz in range(TAGE):
+    tag = heute + timedelta(days=versatz)
+    beschriftung = f"{WOCHENTAGE[tag.weekday()]} {tag:%d.%m.}"
+    stil = "bold yellow" if versatz == 0 else None
+    am_tag = [t for t in termine if t[0].date() == tag]
+
+    if not am_tag:
+        tabelle.add_row(beschriftung, "", "[dim]frei[/dim]", "", style=stil)
+
+    for nummer, (zeitpunkt, ganztags, titel, name) in enumerate(am_tag):
+        uhrzeit = "ganztags" if ganztags else f"{zeitpunkt:%H:%M}"
+        farbe = FARBEN.get(name, "white")
+        tabelle.add_row(
+            beschriftung if nummer == 0 else "",
+            uhrzeit,
+            escape(titel),
+            f"[{farbe}]{name}[/{farbe}]",
+            style=stil,
+        )
+
+    tabelle.add_section()
+
+Console().print(tabelle)
