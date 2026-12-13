@@ -1,0 +1,83 @@
+.TH WOCHENBLICK 1 "Dezember 2026" "wochenblick" "Werkzeuge"
+.nh
+.SH NAME
+wochenblick \- Termine der nächsten sieben Tage aus Nextcloud-Kalendern als Tabelle
+.SH ÜBERSICHT
+.B wochenblick
+.SH BESCHREIBUNG
+.B wochenblick
+fragt ausgewählte Kalender einer Nextcloud über CalDAV ab und zeigt die Termine
+von heute an für sieben Tage als Tabelle im Terminal. Gedacht ist es zum
+Abgleich mit anderen Quellen, etwa mit Terminen aus Mails oder einer
+Übersichtsnotiz.
+.PP
+Je Tag steht eine Zeile mit Wochentag und Datum, darunter die Termine mit
+Uhrzeit oder „ganztags“, Titel und Kalender. Der heutige Tag ist hervorgehoben,
+ein Tag ohne Termine steht als „frei“ da. Wiederkehrende Termine werden in die
+einzelnen Vorkommen aufgelöst. Uhrzeiten erscheinen in der Ortszeit des
+Rechners.
+.PP
+Der Befehl
+.B wochenblick
+ist ein kleines Startskript. Es ruft
+.B wochenblick.py
+mit der Python-Umgebung im Ordner
+.B .venv
+des Repos auf und prüft vorher, ob venv und Zugangsdaten vorhanden sind.
+.SH EINRICHTUNG
+.nf
+git clone git@github.com:sozialwelten/wochenblick.git
+wochenblick/einrichten
+.fi
+.PP
+.B einrichten
+legt die venv an und installiert die Pakete aus
+.BR requirements.txt ,
+falls die venv fehlt. Danach verknüpft es den Befehl nach
+.B ~/bin
+und diese Manpage nach
+.BR ~/.local/share/man/man1 .
+.PP
+Die Zugangsdaten stehen in einer Datei
+.B .env
+im Ordner des Repos. Für das Passwort wird in der Nextcloud unter Persönliche
+Einstellungen, Sicherheit, ein eigenes App-Passwort angelegt, nicht das
+Passwort des Kontos. Die Datei wird mit
+.B chmod 600 .env
+geschützt und gehört nicht ins Repo,
+.B .gitignore
+schließt sie aus.
+.PP
+.RS
+.nf
+NC_URL=https://nextcloud.example.org/remote.php/dav
+NC_BENUTZER=benutzername
+NC_APP_PASSWORT=app-passwort
+.fi
+.RE
+.SH ANPASSEN
+Oben in
+.BR wochenblick.py :
+.TP
+.B KALENDER
+Anzeigenamen der Kalender, die abgefragt werden. Andere Kalender des Kontos
+bleiben außen vor.
+.TP
+.B FARBEN
+Farbe je Kalender in der Spalte Kalender.
+.TP
+.B TAGE
+Wie viele Tage ab heute gezeigt werden, Standard 7.
+.SH DATEIEN
+.TP
+.B .env
+Zugangsdaten im Ordner des Repos, geladen von dort, egal aus welchem Ordner
+der Befehl aufgerufen wird.
+.TP
+.B .venv/
+Python-Umgebung mit caldav, python-dotenv und rich.
+.SH RÜCKGABEWERT
+0 nach der Ausgabe, 1, wenn venv oder Zugangsdaten fehlen oder die Nextcloud
+nicht erreichbar ist.
+.SH SIEHE AUCH
+.BR jahresuebersicht (1)

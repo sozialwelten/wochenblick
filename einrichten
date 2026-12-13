@@ -1,0 +1,31 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Legt die venv an, falls sie fehlt, und verknüpft den Befehl wochenblick nach
+# ~/bin und die Manpage nach ~/.local/share/man/man1. Eine echte Datei
+# gleichen Namens in ~/bin wird nicht überschrieben.
+cd "$(dirname "$0")" || exit 1
+repo=$PWD
+
+if [ ! -x .venv/bin/python ]; then
+    if python3 -m venv .venv && .venv/bin/python -m pip install -q -r requirements.txt; then
+        echo "venv: angelegt"
+    else
+        echo "venv: Einrichtung fehlgeschlagen" >&2
+        exit 1
+    fi
+else
+    echo "venv: vorhanden"
+fi
+
+mkdir -p "$HOME/bin" "$HOME/.local/share/man/man1"
+ziel="$HOME/bin/wochenblick"
+if [ -L "$ziel" ] || [ ! -e "$ziel" ]; then
+    ln -sfn "$repo/wochenblick" "$ziel"
+    echo "Verknüpft: wochenblick"
+else
+    echo "Übersprungen, in ~/bin liegt schon eine echte Datei: wochenblick"
+fi
+ln -sfn "$repo/man/wochenblick.1" "$HOME/.local/share/man/man1/wochenblick.1"
+echo "Manpage verknüpft: man/wochenblick.1"
+
+[ -f .env ] || echo "Hinweis: .env mit den Zugangsdaten fehlt, siehe man wochenblick"

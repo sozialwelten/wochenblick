@@ -1,7 +1,9 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
 """Wochenblick: zeigt die Termine der kommenden sieben Tage aus der Nextcloud."""
 
 import os
 from datetime import date, datetime, time, timedelta
+from pathlib import Path
 
 import caldav
 from dotenv import load_dotenv
@@ -24,7 +26,8 @@ def ortszeit(beginn):
     return datetime.combine(beginn, time.min)
 
 
-load_dotenv()
+# Zugangsdaten aus der .env neben dem Skript, egal aus welchem Ordner es aufgerufen wird
+load_dotenv(Path(__file__).resolve().parent / ".env")
 
 url = os.environ["NC_URL"]
 benutzer = os.environ["NC_BENUTZER"]

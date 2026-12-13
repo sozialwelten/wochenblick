@@ -1,0 +1,15 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+# wochenblick: startet wochenblick.py mit der venv des Repos.
+# Ausführlich in man wochenblick.
+d=$(dirname "$(readlink -f "$0")")
+py="$d/.venv/bin/python"
+if [ ! -x "$py" ]; then
+    echo "wochenblick: keine venv unter $d/.venv, einrichten mit $d/einrichten" >&2
+    exit 1
+fi
+if [ ! -f "$d/.env" ]; then
+    echo "wochenblick: keine Zugangsdaten in $d/.env, siehe man wochenblick" >&2
+    exit 1
+fi
+exec "$py" "$d/wochenblick.py" "$@"
